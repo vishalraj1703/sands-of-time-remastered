@@ -94,8 +94,9 @@ try {
   $made=$Target; [void][IO.Directory]::CreateDirectory($Target)
   $src=$Game.TrimEnd('\')
   foreach($f in Get-ChildItem -LiteralPath $src -Recurse -File){ $rel=$f.FullName.Substring($src.Length+1); if($rel -eq 'prince.bf'){continue}; $to=Join-Path $Target $rel; [void][IO.Directory]::CreateDirectory((Split-Path $to)); [IO.File]::Copy($f.FullName,$to,$true); [IO.File]::SetAttributes($to,'Normal') }
+  Note 'game files copied'
   $z=[IO.Compression.ZipFile]::OpenRead($jade.FullName)
-  try { foreach($e in $z.Entries){ if(-not $e.Name){continue}; $to=[IO.Path]::GetFullPath((Join-Path $Target $e.FullName)); if(-not $to.StartsWith($Target.TrimEnd('\')+'\')){ throw 'Strange path in the openjade zip.' }; [void][IO.Directory]::CreateDirectory((Split-Path $to)); [IO.Compression.ZipFileExtensions]::ExtractToFile($e,$to,$true) } } finally { $z.Dispose() }
+  try { foreach($e in $z.Entries){ if(-not $e.Name){continue}; Note "unpacking $($e.FullName)"; $to=[IO.Path]::GetFullPath((Join-Path $Target $e.FullName)); if(-not $to.StartsWith($Target.TrimEnd('\')+'\')){ throw 'Strange path in the openjade zip.' }; [void][IO.Directory]::CreateDirectory((Split-Path $to)); [IO.Compression.ZipFileExtensions]::ExtractToFile($e,$to,$true) } } finally { $z.Dispose() }
   if(-not (Test-Path -LiteralPath (Join-Path $Target 'openjade.exe'))){ throw 'openjade.exe is missing after unpacking. Your antivirus may have moved it away: look in its history.' }
   Note 'openjade unpacked'
 
