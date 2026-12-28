@@ -8,8 +8,11 @@ $BF=4278079488; $TOTAL=4334045508
 $JADESUM='ac01ac7a0dcd1ba21e7ea7f6d10f65398a88db5c80cfeb2ce245a149e6602b59'
 $MOD='https://github.com/vishalraj1703/sands-of-time-remastered/releases/download/v1.0/'
 $SHADESUM='383354d97bab8378bcc132e2e214010f7220f45021903108754bc4dac01b8eca'
-function Stop-Here($m){ Write-Host ''; Write-Host $m -ForegroundColor Red; exit 1 }
-function Step($m){ Write-Host ''; Write-Host $m -ForegroundColor Cyan }
+$LOG=Join-Path $root 'install-log.txt'
+# what happened, for asking for help. The name of your Windows user is left out
+function Note($m){ try { Add-Content -LiteralPath $LOG -Value ((Get-Date -Format 'HH:mm:ss ')+([string]$m).Replace($env:USERPROFILE,'~')) -Encoding UTF8 } catch {} }
+function Stop-Here($m){ Note "STOPPED: $m"; Write-Host ''; Write-Host $m -ForegroundColor Red; Write-Host "`nNOT FINISHED. The reason is also saved in install-log.txt, next to Install.bat." -ForegroundColor Yellow; exit 1 }
+function Step($m){ Note $m; Write-Host ''; Write-Host $m -ForegroundColor Cyan }
 function Sha($f,$what){ $h=[RebornPatch]::Sha($f,[Action[int]]{ param($p) Write-Progress -Activity $what -PercentComplete $p }); Write-Progress -Activity $what -Completed; $h }
 # gets one file from its official page into 'PUT DOWNLOADS HERE'. A stopped download goes on where it was
 function Get-File($name,$url){
@@ -32,6 +35,7 @@ function Open-SetupZip($f){
   $m=New-Object IO.MemoryStream(,$b[$start..($b.Length-1)]); return New-Object IO.Compression.ZipArchive($m)
 }
 $made=$null
+try { Set-Content -LiteralPath $LOG -Value 'Sands of Time Remastered - installer log' -Encoding UTF8 } catch {}
 try {
   Write-Host 'SANDS OF TIME REMASTERED - free fan mod, not made or supported by Ubisoft'
   if(-not [Environment]::Is64BitProcess){ Stop-Here 'This needs 64-bit Windows 10 or 11.' }
@@ -53,6 +57,15 @@ try {
     if((Read-Host 'Shall I download them now from their official pages? (y/n)') -match '^\s*(y|yes)\s*$'){ foreach($m in $miss){ Get-File $m[0] $m[1] } }
   }
   $jade=Get-ChildItem -LiteralPath $dl -Filter 'openjade*.zip' | Select-Object -First 1
+  if($jade -and (Sha $jade.FullName 'Checking openjade') -ne $JADESUM){
+    Note "openjade zip is not the tested file: $($jade.Name), $($jade.Length) bytes"
+    if($NoDownload -or $Quiet){ Stop-Here "Your openjade file is damaged, or not version 1.1.1. Download openjade-windows-x64.zip again (the link is in the README)." }
+    Write-Host 'Your openjade file is damaged, or not version 1.1.1. I download it again.' -ForegroundColor Yellow
+    Move-Item -LiteralPath $jade.FullName -Destination ($jade.FullName+'.old') -Force
+    Get-File 'openjade-windows-x64.zip' 'https://github.com/dekamaru/openjade/releases/download/1.1.1/openjade-windows-x64.zip'
+    $jade=Get-ChildItem -LiteralPath $dl -Filter 'openjade*.zip' | Select-Object -First 1
+    if($jade -and (Sha $jade.FullName 'Checking openjade') -ne $JADESUM){ Stop-Here 'The openjade download was damaged again. Please try once more, or download it in your browser (the link is in the README).' }
+  }
   if(-not $jade){ Stop-Here "openjade is missing. Download openjade-windows-x64.zip (version 1.1.1) and put it in the folder 'PUT DOWNLOADS HERE'. The link is in the README." }
   $parts=@(Get-ChildItem -LiteralPath $dl -Filter 'remastered.0*' | Sort-Object Name)
   foreach($w in $want){ if($parts.Name -notcontains $w[1]){ Stop-Here "$($w[1]) is missing. Put all patch files (remastered.001, remastered.002 ...) in the folder 'PUT DOWNLOADS HERE'." } }
@@ -63,6 +76,10 @@ try {
   if(-not $Target){ $Target=Join-Path $root 'Sands of Time Remastered' }
   $Target=[IO.Path]::GetFullPath($Target)
   if(($Target.TrimEnd('\')+'\').StartsWith($Game.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)){ Stop-Here 'Please unpack this installer somewhere outside the game folder.' }
+  if(-not $Quiet -and (Test-Path -LiteralPath (Join-Path $Target 'POP.EXE')) -and -not (Test-Path -LiteralPath (Join-Path $Target 'Play Next Gen.bat'))){
+    Write-Host "There is an unfinished copy from an earlier try: $Target" -ForegroundColor Yellow
+    if((Read-Host 'Shall I delete this unfinished copy and start fresh? Your Steam game stays. (y/n)') -match '^\s*(y|yes)\s*$'){ Remove-Item -LiteralPath $Target -Recurse -Force }
+  }
   if((Test-Path -LiteralPath $Target) -and @(Get-ChildItem -LiteralPath $Target -Force).Count){ Stop-Here "This folder already has something in it: $Target`nMove or delete it first, then start again. (Your saved games are in its Profiles folder.)" }
   $size=(Get-ChildItem -LiteralPath $Game -Recurse -File | Measure-Object Length -Sum).Sum; $need=$size+$TOTAL+200MB
   $free=(New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($Target))).AvailableFreeSpace
@@ -71,7 +88,6 @@ try {
   Step '2/5  Checking your game and the downloads'
   if((Sha (Join-Path $Game 'prince.bf') 'Checking your game') -ne $ORIG){ Stop-Here "Your prince.bf is not the original Steam file (another mod, or another version of the game).`nIn Steam: right-click the game > Properties > Installed Files > Verify integrity. Then start again." }
   foreach($w in $want){ $f=($parts | Where-Object Name -eq $w[1]).FullName; if((Sha $f "Checking $($w[1])") -ne $w[0]){ Stop-Here "$($w[1]) is damaged. Please download it again." } }
-  if((Sha $jade.FullName 'Checking openjade') -ne $JADESUM){ Write-Host 'Your openjade is not version 1.1.1, which this mod was tested with. It may still work.' -ForegroundColor Yellow }
   Write-Host 'All good.'
 
   Step '3/5  Copying your game to the new folder'
@@ -80,7 +96,8 @@ try {
   foreach($f in Get-ChildItem -LiteralPath $src -Recurse -File){ $rel=$f.FullName.Substring($src.Length+1); if($rel -eq 'prince.bf'){continue}; $to=Join-Path $Target $rel; [void][IO.Directory]::CreateDirectory((Split-Path $to)); [IO.File]::Copy($f.FullName,$to,$true); [IO.File]::SetAttributes($to,'Normal') }
   $z=[IO.Compression.ZipFile]::OpenRead($jade.FullName)
   try { foreach($e in $z.Entries){ if(-not $e.Name){continue}; $to=[IO.Path]::GetFullPath((Join-Path $Target $e.FullName)); if(-not $to.StartsWith($Target.TrimEnd('\')+'\')){ throw 'Strange path in the openjade zip.' }; [void][IO.Directory]::CreateDirectory((Split-Path $to)); [IO.Compression.ZipFileExtensions]::ExtractToFile($e,$to,$true) } } finally { $z.Dispose() }
-  if(-not (Test-Path -LiteralPath (Join-Path $Target 'openjade.exe'))){ throw 'openjade.exe was not in the openjade zip.' }
+  if(-not (Test-Path -LiteralPath (Join-Path $Target 'openjade.exe'))){ throw 'openjade.exe is missing after unpacking. Your antivirus may have moved it away: look in its history.' }
+  Note 'openjade unpacked'
 
   Step '4/5  Building the new game file (this is the long part)'
   $o=Join-Path $Target 'outfits'; [void][IO.Directory]::CreateDirectory($o)
@@ -100,11 +117,14 @@ try {
     catch { Remove-Item -LiteralPath $r -Recurse -Force; Write-Host 'Could not read this ReShade file, so the richer colours are left out.' -ForegroundColor Yellow }
     finally { if($z){ $z.Dispose() } }
   }
-  $made=$null
+  $made=$null; Note 'DONE'
   Write-Host ''; Write-Host 'DONE! Open this folder and double-click "Play Next Gen":' -ForegroundColor Green; Write-Host "  $Target"
   if(-not $Quiet){ Start-Process explorer.exe "`"$Target`"" }
   exit 0
 } catch {
+  $x=$_.Exception; while($x.InnerException){ $x=$x.InnerException }
+  Note ("ERROR {0} 0x{1:X8} line {2}: {3}" -f $x.GetType().Name,$x.HResult,$_.InvocationInfo.ScriptLineNumber,$x.Message)
+  $why=$x.Message; if($x.HResult -in -2147024671,-2147024670){ $why="Your antivirus blocked a file: $why`nLook in Windows Security > Virus & threat protection > Protection history to see which file it was." }
   if($made){ Write-Host 'Cleaning up the unfinished copy ...'; Remove-Item -LiteralPath $made -Recurse -Force -ErrorAction SilentlyContinue }
-  Stop-Here ("Something went wrong: "+$_.Exception.Message+"`nYour original game was not changed.")
+  Stop-Here ("Something went wrong: "+$why+"`nYour original game was not changed.")
 }
