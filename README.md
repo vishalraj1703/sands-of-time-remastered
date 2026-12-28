@@ -30,8 +30,8 @@
 - About 6 GB free space for the game, plus 2 GB for the downloads
 
 ## Install
-1. Click **Code**, then **Download ZIP**, and unpack it. Not inside the game folder.
-2. Double-click **Install.bat**. It finds your game and asks if it may download the missing files (about 1.8 GB). Type `y`.
+1. Download **[Sands-of-Time-Remastered.zip](https://github.com/vishalraj1703/sands-of-time-remastered/releases/latest/download/Sands-of-Time-Remastered.zip)** (1.9 GB) and unpack it. Not inside the game folder.
+2. Double-click **Install.bat** and type `y`. It finds your game and gets two small free tools (33 MB) from their official pages.
 3. Wait until it says **DONE**. Then double-click **Play Next Gen** in the new folder `Sands of Time Remastered`.
 
 Your Steam game is only read, never changed. The mod is a separate copy.
