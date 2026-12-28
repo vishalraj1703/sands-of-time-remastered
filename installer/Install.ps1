@@ -1,5 +1,5 @@
 # Makes a separate, modded copy of Prince of Persia: The Sands of Time. Your Steam game is only read, never changed.
-param([string]$Game='', [string]$Target='', [switch]$Quiet, [switch]$NoDownload)
+param([string]$Game='', [string]$Target='', [switch]$Quiet, [switch]$NoDownload, [switch]$ByHand)
 $ErrorActionPreference='Stop'; $ProgressPreference='Continue'
 $here=$PSScriptRoot; $root=Split-Path $here; $dl=Join-Path $root 'PUT DOWNLOADS HERE'
 $ORIG='733c12c4896231b28302f9d257aa92bca033760b0d80679d6876d0fa580628c2'
@@ -95,10 +95,12 @@ try {
   $src=$Game.TrimEnd('\')
   foreach($f in Get-ChildItem -LiteralPath $src -Recurse -File){ $rel=$f.FullName.Substring($src.Length+1); if($rel -eq 'prince.bf'){continue}; $to=Join-Path $Target $rel; [void][IO.Directory]::CreateDirectory((Split-Path $to)); [IO.File]::Copy($f.FullName,$to,$true); [IO.File]::SetAttributes($to,'Normal') }
   Note 'game files copied'
+  if(-not $ByHand){
   $z=[IO.Compression.ZipFile]::OpenRead($jade.FullName)
   try { foreach($e in $z.Entries){ if(-not $e.Name){continue}; Note "unpacking $($e.FullName)"; $to=[IO.Path]::GetFullPath((Join-Path $Target $e.FullName)); if(-not $to.StartsWith($Target.TrimEnd('\')+'\')){ throw 'Strange path in the openjade zip.' }; [void][IO.Directory]::CreateDirectory((Split-Path $to)); [IO.Compression.ZipFileExtensions]::ExtractToFile($e,$to,$true) } } finally { $z.Dispose() }
   if(-not (Test-Path -LiteralPath (Join-Path $Target 'openjade.exe'))){ throw 'openjade.exe is missing after unpacking. Your antivirus may have moved it away: look in its history.' }
   Note 'openjade unpacked'
+  }
 
   Step '4/5  Building the new game file (this is the long part)'
   $o=Join-Path $Target 'outfits'; [void][IO.Directory]::CreateDirectory($o)
@@ -118,7 +120,30 @@ try {
     catch { Remove-Item -LiteralPath $r -Recurse -Force; Write-Host 'Could not read this ReShade file, so the richer colours are left out.' -ForegroundColor Yellow }
     finally { if($z){ $z.Dispose() } }
   }
-  $made=$null; Note 'DONE'
+  $made=$null
+  if($ByHand){
+    # the player unpacks openjade the normal Windows way, so the antivirus sees the whole file and decides
+    $z=[IO.Compression.ZipFile]::OpenRead($jade.FullName); $s=$z.GetEntry('openjade.exe').Open(); $h=[Security.Cryptography.SHA256]::Create(); $good=[BitConverter]::ToString($h.ComputeHash($s)); $s.Dispose(); $z.Dispose()
+    Note 'waiting for openjade'
+    Write-Host ''; Write-Host 'ONE LAST STEP, by you: unpack openjade' -ForegroundColor Cyan
+    Write-Host "  1. Open the folder 'PUT DOWNLOADS HERE'"
+    Write-Host "  2. Right-click $($jade.Name) > Extract All"
+    Write-Host '  3. Clear the box, then type or paste this folder:'
+    Write-Host "     $Target" -ForegroundColor Green
+    Write-Host '  4. Click Extract. If Windows asks, choose Replace'
+    $exe=Join-Path $Target 'openjade.exe'
+    while($true){
+      [void](Read-Host "`nPress Enter here when it is unpacked (or close this window to stop)")
+      if(-not (Test-Path -LiteralPath $exe)){ $sub=Get-ChildItem -LiteralPath $Target -Recurse -Filter openjade.exe -File | Select-Object -First 1; Note "openjade.exe not found, in a subfolder: $([bool]$sub)"
+        if($sub){ Write-Host "It is one folder too deep: $($sub.DirectoryName)`nMove everything in that folder to $Target" -ForegroundColor Yellow }
+        else { Write-Host "openjade.exe is not in $Target yet. If it was there and vanished, your antivirus took it away: look in its history. Do not switch the antivirus off." -ForegroundColor Yellow }
+        continue }
+      try { $s=[IO.File]::OpenRead($exe); $now=[BitConverter]::ToString($h.ComputeHash($s)); $s.Dispose() } catch { $now=''; Note "cannot read openjade.exe: $($_.Exception.Message)" }
+      if($now -eq $good -and (Test-Path -LiteralPath (Join-Path $Target 'avcodec-63.dll'))){ break }
+      Write-Host 'openjade is not completely unpacked yet, or something blocks it. Please unpack it again.' -ForegroundColor Yellow
+    }
+  }
+  Note 'DONE'
   Write-Host ''; Write-Host 'DONE! Open this folder and double-click "Play Next Gen":' -ForegroundColor Green; Write-Host "  $Target"
   if(-not $Quiet){ Start-Process explorer.exe "`"$Target`"" }
   exit 0

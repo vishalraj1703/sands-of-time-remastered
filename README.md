@@ -57,6 +57,7 @@ Put these in the folder `PUT DOWNLOADS HERE`, then start **Install.bat**:
 ## If something goes wrong
 - **"Your prince.bf is not the original Steam file"**: in Steam, right-click the game > Properties > Installed Files > Verify integrity, then try again.
 - **"is damaged"**: delete that file from `PUT DOWNLOADS HERE` and start again.
+- **The installer closes by itself after 3/5, or your antivirus stops it** (seen with K7 Total Security): some antivirus programs do not like that a script creates a new program, here `openjade.exe`. Keep your antivirus on. Let it scan `openjade-windows-x64.zip` in `PUT DOWNLOADS HERE`. If the scan is clean, start **Install - unpack openjade myself.bat**: it does everything else, and you unpack openjade like any other ZIP. If your antivirus warns about the file itself, stop, and tell us in an issue.
 - **Windows warns about Install.bat**: it is a plain text script. You can open it, and everything in `installer`, and read what it does.
 - **Slow**: use Play Fast.
 - Something else? [Open an issue](https://github.com/vishalraj1703/sands-of-time-remastered/issues) with a picture. Never post your Steam login or game files.
