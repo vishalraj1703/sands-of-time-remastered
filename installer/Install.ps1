@@ -1,0 +1,109 @@
+# Makes a separate, modded copy of Prince of Persia: The Sands of Time. Your Steam game is only read, never changed.
+param([string]$Game='', [string]$Target='', [switch]$Quiet, [switch]$NoDownload)
+$ErrorActionPreference='Stop'; $ProgressPreference='Continue'
+$here=$PSScriptRoot; $root=Split-Path $here; $dl=Join-Path $root 'PUT DOWNLOADS HERE'
+$ORIG='733c12c4896231b28302f9d257aa92bca033760b0d80679d6876d0fa580628c2'
+$DONE='5ca928af3d559be82bcbbf1a29c661470dfce3a69c61f275f07ac14f288c01de'
+$BF=4278079488; $TOTAL=4334045508
+$JADESUM='ac01ac7a0dcd1ba21e7ea7f6d10f65398a88db5c80cfeb2ce245a149e6602b59'
+$MOD='https://github.com/vishalraj1703/sands-of-time-reborn/releases/download/v1.0/'
+$SHADESUM='383354d97bab8378bcc132e2e214010f7220f45021903108754bc4dac01b8eca'
+function Stop-Here($m){ Write-Host ''; Write-Host $m -ForegroundColor Red; exit 1 }
+function Step($m){ Write-Host ''; Write-Host $m -ForegroundColor Cyan }
+function Sha($f,$what){ $h=[RebornPatch]::Sha($f,[Action[int]]{ param($p) Write-Progress -Activity $what -PercentComplete $p }); Write-Progress -Activity $what -Completed; $h }
+# gets one file from its official page into 'PUT DOWNLOADS HERE'. A stopped download goes on where it was
+function Get-File($name,$url){
+  $part=Join-Path $dl "$name.part"; Write-Host "Downloading $name"
+  for($i=1;$i -le 5;$i++){ & "$env:SystemRoot\System32\curl.exe" --location --fail --continue-at - --progress-bar --output $part $url; if($LASTEXITCODE -eq 0){ break }; if($i -lt 5){ Write-Host 'The connection stopped. I try again ...'; Start-Sleep 5 } }
+  if($LASTEXITCODE -ne 0){ Write-Host "Could not download $name." -ForegroundColor Yellow; return }
+  Move-Item -LiteralPath $part -Destination (Join-Path $dl $name) -Force
+}
+function Find-Game {
+  $s=@(); foreach($k in 'HKCU:\Software\Valve\Steam','HKLM:\SOFTWARE\WOW6432Node\Valve\Steam'){ $r=Get-ItemProperty $k -ErrorAction SilentlyContinue; if($r.SteamPath){$s+=$r.SteamPath}; if($r.InstallPath){$s+=$r.InstallPath} }
+  foreach($p in @($s)){ $v=Join-Path $p 'steamapps\libraryfolders.vdf'; if(Test-Path -LiteralPath $v){ foreach($m in [regex]::Matches([IO.File]::ReadAllText($v),'"path"\s+"([^"]+)"')){ $s+=$m.Groups[1].Value.Replace('\\','\') } } }
+  foreach($p in $s){ $g=Join-Path $p 'steamapps\common\Prince of Persia The Sands of Time'; if(Test-Path -LiteralPath (Join-Path $g 'prince.bf')){ return [IO.Path]::GetFullPath($g) } }
+}
+# the ReShade setup is a program with a zip behind it: find where the zip starts
+function Open-SetupZip($f){
+  $b=[IO.File]::ReadAllBytes($f); $i=$b.Length-22; while($i -ge 0 -and [BitConverter]::ToUInt32($b,$i) -ne 0x06054b50){ $i-- }
+  if($i -lt 0){ throw 'no zip inside' }
+  $start=$i-[BitConverter]::ToUInt32($b,$i+12)-[BitConverter]::ToUInt32($b,$i+16); if($start -lt 0){ throw 'no zip inside' }
+  $m=New-Object IO.MemoryStream(,$b[$start..($b.Length-1)]); return New-Object IO.Compression.ZipArchive($m)
+}
+$made=$null
+try {
+  Write-Host 'SANDS OF TIME REBORN - free fan mod, not made or supported by Ubisoft'
+  if(-not [Environment]::Is64BitProcess){ Stop-Here 'This needs 64-bit Windows 10 or 11.' }
+  $cp=New-Object System.CodeDom.Compiler.CompilerParameters; $cp.CompilerOptions='/unsafe /optimize'; [void]$cp.ReferencedAssemblies.Add('System.dll'); [void]$cp.ReferencedAssemblies.Add('System.Core.dll')
+  Add-Type -TypeDefinition ([IO.File]::ReadAllText((Join-Path $here 'Patch.cs'))) -CompilerParameters $cp
+  Add-Type -AssemblyName System.IO.Compression; Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+  Step '1/5  Looking for the files'
+  if(-not $Game){ $Game=Find-Game }
+  if(-not $Game -and -not $Quiet){ Write-Host 'I could not find the game in Steam.'; $Game=(Read-Host 'Paste the folder of the game here (the one with prince.bf)').Trim('" ') }
+  if(-not $Game -or -not (Test-Path -LiteralPath (Join-Path $Game 'prince.bf'))){ Stop-Here 'The game was not found. You need to own Prince of Persia: The Sands of Time and have it installed.' }
+  Write-Host "Game:     $Game"
+  $want=@(Get-Content -LiteralPath (Join-Path $here 'checksums.txt') | Where-Object { $_ } | ForEach-Object { ,($_ -split '\s+') })
+  $miss=@(); foreach($w in $want){ if(-not (Test-Path -LiteralPath (Join-Path $dl $w[1]))){ $miss+=,@($w[1],($MOD+$w[1]),'this mod, on GitHub') } }
+  if(-not (Get-ChildItem -LiteralPath $dl -Filter 'openjade*.zip')){ $miss+=,@('openjade-windows-x64.zip','https://github.com/dekamaru/openjade/releases/download/1.1.1/openjade-windows-x64.zip','openjade 1.1.1 by dekamaru, 28 MB') }
+  if(-not (Get-ChildItem -LiteralPath $dl -Filter 'ReShade_Setup*.exe')){ $miss+=,@('ReShade_Setup_6.9.1.exe','https://reshade.me/downloads/ReShade_Setup_6.9.1.exe','ReShade by crosire, 4 MB, for the richer colours') }
+  if($miss.Count -and -not $NoDownload -and -not $Quiet){
+    Write-Host ''; Write-Host 'These files are still missing:'; foreach($m in $miss){ Write-Host "  - $($m[0])   ($($m[2]))" }
+    if((Read-Host 'Shall I download them now from their official pages? (y/n)') -match '^\s*(y|yes)\s*$'){ foreach($m in $miss){ Get-File $m[0] $m[1] } }
+  }
+  $jade=Get-ChildItem -LiteralPath $dl -Filter 'openjade*.zip' | Select-Object -First 1
+  if(-not $jade){ Stop-Here "openjade is missing. Download openjade-windows-x64.zip (version 1.1.1) and put it in the folder 'PUT DOWNLOADS HERE'. The link is in the README." }
+  $parts=@(Get-ChildItem -LiteralPath $dl -Filter 'reborn.0*' | Sort-Object Name)
+  foreach($w in $want){ if($parts.Name -notcontains $w[1]){ Stop-Here "$($w[1]) is missing. Put all patch files (reborn.001, reborn.002 ...) in the folder 'PUT DOWNLOADS HERE'." } }
+  $parts=@($parts | Where-Object { $want.ForEach({$_[1]}) -contains $_.Name })
+  $shade=Get-ChildItem -LiteralPath $dl -Filter 'ReShade_Setup*.exe' | Select-Object -First 1
+  if($shade -and $shade.Name -eq 'ReShade_Setup_6.9.1.exe' -and (Sha $shade.FullName 'Checking ReShade') -ne $SHADESUM){ Write-Host 'Your ReShade file is damaged or changed, so I do not use it.' -ForegroundColor Yellow; $shade=$null }
+  if($shade){ Write-Host "ReShade:  $($shade.Name)" } else { Write-Host 'ReShade:  not found. The mod still works, only without the 30% richer colours.' -ForegroundColor Yellow }
+  if(-not $Target){ $Target=Join-Path $root 'Sands of Time Reborn' }
+  $Target=[IO.Path]::GetFullPath($Target)
+  if(($Target.TrimEnd('\')+'\').StartsWith($Game.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)){ Stop-Here 'Please unpack this installer somewhere outside the game folder.' }
+  if((Test-Path -LiteralPath $Target) -and @(Get-ChildItem -LiteralPath $Target -Force).Count){ Stop-Here "This folder already has something in it: $Target`nMove or delete it first, then start again. (Your saved games are in its Profiles folder.)" }
+  $size=(Get-ChildItem -LiteralPath $Game -Recurse -File | Measure-Object Length -Sum).Sum; $need=$size+$TOTAL+200MB
+  $free=(New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($Target))).AvailableFreeSpace
+  if($free -lt $need){ Stop-Here ('Not enough free space: {0:n1} GB needed, {1:n1} GB free.' -f ($need/1GB),($free/1GB)) }
+
+  Step '2/5  Checking your game and the downloads'
+  if((Sha (Join-Path $Game 'prince.bf') 'Checking your game') -ne $ORIG){ Stop-Here "Your prince.bf is not the original Steam file (another mod, or another version of the game).`nIn Steam: right-click the game > Properties > Installed Files > Verify integrity. Then start again." }
+  foreach($w in $want){ $f=($parts | Where-Object Name -eq $w[1]).FullName; if((Sha $f "Checking $($w[1])") -ne $w[0]){ Stop-Here "$($w[1]) is damaged. Please download it again." } }
+  if((Sha $jade.FullName 'Checking openjade') -ne $JADESUM){ Write-Host 'Your openjade is not version 1.1.1, which this mod was tested with. It may still work.' -ForegroundColor Yellow }
+  Write-Host 'All good.'
+
+  Step '3/5  Copying your game to the new folder'
+  $made=$Target; [void][IO.Directory]::CreateDirectory($Target)
+  $src=$Game.TrimEnd('\')
+  foreach($f in Get-ChildItem -LiteralPath $src -Recurse -File){ $rel=$f.FullName.Substring($src.Length+1); if($rel -eq 'prince.bf'){continue}; $to=Join-Path $Target $rel; [void][IO.Directory]::CreateDirectory((Split-Path $to)); [IO.File]::Copy($f.FullName,$to,$true); [IO.File]::SetAttributes($to,'Normal') }
+  $z=[IO.Compression.ZipFile]::OpenRead($jade.FullName)
+  try { foreach($e in $z.Entries){ if(-not $e.Name){continue}; $to=[IO.Path]::GetFullPath((Join-Path $Target $e.FullName)); if(-not $to.StartsWith($Target.TrimEnd('\')+'\')){ throw 'Strange path in the openjade zip.' }; [void][IO.Directory]::CreateDirectory((Split-Path $to)); [IO.Compression.ZipFileExtensions]::ExtractToFile($e,$to,$true) } } finally { $z.Dispose() }
+  if(-not (Test-Path -LiteralPath (Join-Path $Target 'openjade.exe'))){ throw 'openjade.exe was not in the openjade zip.' }
+
+  Step '4/5  Building the new game file (this is the long part)'
+  $o=Join-Path $Target 'outfits'; [void][IO.Directory]::CreateDirectory($o)
+  $bins=[string[]]@('Blue','Black','Green','Purple','Red' | ForEach-Object { Join-Path $o "$_.bin" }); $new=Join-Path $Target 'prince.bf'
+  [RebornPatch]::Build((Join-Path $src 'prince.bf'),[string[]]$parts.FullName,$new,$TOTAL,$BF,$bins,[Action[int]]{ param($p) Write-Progress -Activity 'Building the new game file' -PercentComplete $p })
+  Write-Progress -Activity 'Building the new game file' -Completed
+  if((Sha $new 'Checking the new game file') -ne $DONE){ throw 'The new game file did not come out right. Please try again.' }
+
+  Step '5/5  Settings and Play buttons'
+  Copy-Item -LiteralPath (Join-Path $here 'wear.ps1') -Destination $o
+  Copy-Item -LiteralPath (Join-Path $here 'modes') -Destination $Target -Recurse
+  Copy-Item -LiteralPath (Join-Path $here 'settings.ini') -Destination $Target
+  foreach($f in Get-ChildItem -LiteralPath (Join-Path $here 'play') -File){ Copy-Item -LiteralPath $f.FullName -Destination $Target }
+  if($shade){
+    $r=Join-Path $Target 'reshade'; [void][IO.Directory]::CreateDirectory($r); $z=$null
+    try { $z=Open-SetupZip $shade.FullName; foreach($n in 'ReShade64.dll','ReShade64.json'){ [IO.Compression.ZipFileExtensions]::ExtractToFile($z.GetEntry($n),(Join-Path $r $n),$true) } ; Copy-Item -LiteralPath (Join-Path $here 'shaders') -Destination (Join-Path $r 'Shaders') -Recurse; Copy-Item -LiteralPath (Join-Path $here 'ReShade.ini') -Destination $Target }
+    catch { Remove-Item -LiteralPath $r -Recurse -Force; Write-Host 'Could not read this ReShade file, so the richer colours are left out.' -ForegroundColor Yellow }
+    finally { if($z){ $z.Dispose() } }
+  }
+  $made=$null
+  Write-Host ''; Write-Host 'DONE! Open this folder and double-click "Play Next Gen":' -ForegroundColor Green; Write-Host "  $Target"
+  if(-not $Quiet){ Start-Process explorer.exe "`"$Target`"" }
+  exit 0
+} catch {
+  if($made){ Write-Host 'Cleaning up the unfinished copy ...'; Remove-Item -LiteralPath $made -Recurse -Force -ErrorAction SilentlyContinue }
+  Stop-Here ("Something went wrong: "+$_.Exception.Message+"`nYour original game was not changed.")
+}

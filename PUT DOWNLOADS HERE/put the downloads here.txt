@@ -1,0 +1,7 @@
+Put these files in this folder, then run Install.bat:
+
+- openjade-windows-x64.zip
+- reborn.001 and reborn.002
+- ReShade_Setup_6.9.1.exe (optional, for the richer colours)
+
+The links are in README.md.
