@@ -1,4 +1,4 @@
-# Sands of Time Reborn
+# Sands of Time Remastered (fan mod)
 
 **A free fan remaster of Prince of Persia: The Sands of Time (PC, 2003).** New textures, rounder characters, more plants, new water and richer colours. It is built from your own copy of the game.
 
@@ -32,7 +32,7 @@
 ## Install
 1. Click **Code**, then **Download ZIP**, and unpack it. Not inside the game folder.
 2. Double-click **Install.bat**. It finds your game and asks if it may download the missing files (about 1.8 GB). Type `y`.
-3. Wait until it says **DONE**. Then double-click **Play Next Gen** in the new folder `Sands of Time Reborn`.
+3. Wait until it says **DONE**. Then double-click **Play Next Gen** in the new folder `Sands of Time Remastered`.
 
 Your Steam game is only read, never changed. The mod is a separate copy.
 
@@ -44,12 +44,12 @@ Your Steam game is only read, never changed. The mod is a separate copy.
 | Play 2K Full | 2560 x 1440, sharpest, needs a strong graphics card |
 | Outfit Red, Black, Green, Purple, Blue | The colour of the Prince's clothes (close the game first) |
 
-**Remove the mod:** delete the folder `Sands of Time Reborn`. Your saved games are in its `Profiles` folder: copy them first if you want to keep them.
+**Remove the mod:** delete the folder `Sands of Time Remastered`. Your saved games are in its `Profiles` folder: copy them first if you want to keep them.
 
 <details><summary>Download the files yourself instead</summary>
 
 Put these in the folder `PUT DOWNLOADS HERE`, then start **Install.bat**:
-- `reborn.001` and `reborn.002` from [Releases](https://github.com/vishalraj1703/sands-of-time-reborn/releases)
+- `remastered.001` and `remastered.002` from [Releases](https://github.com/vishalraj1703/sands-of-time-remastered/releases)
 - `openjade-windows-x64.zip`, version 1.1.1, from [openjade](https://github.com/dekamaru/openjade/releases)
 - `ReShade_Setup_6.9.1.exe` from [reshade.me](https://reshade.me) (only for the richer colours)
 </details>
@@ -59,7 +59,7 @@ Put these in the folder `PUT DOWNLOADS HERE`, then start **Install.bat**:
 - **"is damaged"**: delete that file from `PUT DOWNLOADS HERE` and start again.
 - **Windows warns about Install.bat**: it is a plain text script. You can open it, and everything in `installer`, and read what it does.
 - **Slow**: use Play Fast.
-- Something else? [Open an issue](https://github.com/vishalraj1703/sands-of-time-reborn/issues) with a picture. Never post your Steam login or game files.
+- Something else? [Open an issue](https://github.com/vishalraj1703/sands-of-time-remastered/issues) with a picture. Never post your Steam login or game files.
 
 ## Good to know
 - The story films are the original ones from your game. The sharper films in our videos are not part of this download.

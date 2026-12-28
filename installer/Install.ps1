@@ -6,7 +6,7 @@ $ORIG='733c12c4896231b28302f9d257aa92bca033760b0d80679d6876d0fa580628c2'
 $DONE='5ca928af3d559be82bcbbf1a29c661470dfce3a69c61f275f07ac14f288c01de'
 $BF=4278079488; $TOTAL=4334045508
 $JADESUM='ac01ac7a0dcd1ba21e7ea7f6d10f65398a88db5c80cfeb2ce245a149e6602b59'
-$MOD='https://github.com/vishalraj1703/sands-of-time-reborn/releases/download/v1.0/'
+$MOD='https://github.com/vishalraj1703/sands-of-time-remastered/releases/download/v1.0/'
 $SHADESUM='383354d97bab8378bcc132e2e214010f7220f45021903108754bc4dac01b8eca'
 function Stop-Here($m){ Write-Host ''; Write-Host $m -ForegroundColor Red; exit 1 }
 function Step($m){ Write-Host ''; Write-Host $m -ForegroundColor Cyan }
@@ -32,7 +32,7 @@ function Open-SetupZip($f){
 }
 $made=$null
 try {
-  Write-Host 'SANDS OF TIME REBORN - free fan mod, not made or supported by Ubisoft'
+  Write-Host 'SANDS OF TIME REMASTERED - free fan mod, not made or supported by Ubisoft'
   if(-not [Environment]::Is64BitProcess){ Stop-Here 'This needs 64-bit Windows 10 or 11.' }
   $cp=New-Object System.CodeDom.Compiler.CompilerParameters; $cp.CompilerOptions='/unsafe /optimize'; [void]$cp.ReferencedAssemblies.Add('System.dll'); [void]$cp.ReferencedAssemblies.Add('System.Core.dll')
   Add-Type -TypeDefinition ([IO.File]::ReadAllText((Join-Path $here 'Patch.cs'))) -CompilerParameters $cp
@@ -53,13 +53,13 @@ try {
   }
   $jade=Get-ChildItem -LiteralPath $dl -Filter 'openjade*.zip' | Select-Object -First 1
   if(-not $jade){ Stop-Here "openjade is missing. Download openjade-windows-x64.zip (version 1.1.1) and put it in the folder 'PUT DOWNLOADS HERE'. The link is in the README." }
-  $parts=@(Get-ChildItem -LiteralPath $dl -Filter 'reborn.0*' | Sort-Object Name)
-  foreach($w in $want){ if($parts.Name -notcontains $w[1]){ Stop-Here "$($w[1]) is missing. Put all patch files (reborn.001, reborn.002 ...) in the folder 'PUT DOWNLOADS HERE'." } }
+  $parts=@(Get-ChildItem -LiteralPath $dl -Filter 'remastered.0*' | Sort-Object Name)
+  foreach($w in $want){ if($parts.Name -notcontains $w[1]){ Stop-Here "$($w[1]) is missing. Put all patch files (remastered.001, remastered.002 ...) in the folder 'PUT DOWNLOADS HERE'." } }
   $parts=@($parts | Where-Object { $want.ForEach({$_[1]}) -contains $_.Name })
   $shade=Get-ChildItem -LiteralPath $dl -Filter 'ReShade_Setup*.exe' | Select-Object -First 1
   if($shade -and $shade.Name -eq 'ReShade_Setup_6.9.1.exe' -and (Sha $shade.FullName 'Checking ReShade') -ne $SHADESUM){ Write-Host 'Your ReShade file is damaged or changed, so I do not use it.' -ForegroundColor Yellow; $shade=$null }
   if($shade){ Write-Host "ReShade:  $($shade.Name)" } else { Write-Host 'ReShade:  not found. The mod still works, only without the 30% richer colours.' -ForegroundColor Yellow }
-  if(-not $Target){ $Target=Join-Path $root 'Sands of Time Reborn' }
+  if(-not $Target){ $Target=Join-Path $root 'Sands of Time Remastered' }
   $Target=[IO.Path]::GetFullPath($Target)
   if(($Target.TrimEnd('\')+'\').StartsWith($Game.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)){ Stop-Here 'Please unpack this installer somewhere outside the game folder.' }
   if((Test-Path -LiteralPath $Target) -and @(Get-ChildItem -LiteralPath $Target -Force).Count){ Stop-Here "This folder already has something in it: $Target`nMove or delete it first, then start again. (Your saved games are in its Profiles folder.)" }
