@@ -14,7 +14,8 @@ function Sha($f,$what){ $h=[RebornPatch]::Sha($f,[Action[int]]{ param($p) Write-
 # gets one file from its official page into 'PUT DOWNLOADS HERE'. A stopped download goes on where it was
 function Get-File($name,$url){
   $part=Join-Path $dl "$name.part"; Write-Host "Downloading $name"
-  for($i=1;$i -le 5;$i++){ & "$env:SystemRoot\System32\curl.exe" --location --fail --continue-at - --progress-bar --output $part $url; if($LASTEXITCODE -eq 0){ break }; if($i -lt 5){ Write-Host 'The connection stopped. I try again ...'; Start-Sleep 5 } }
+  for($i=1;$i -le 5;$i++){ & "$env:SystemRoot\System32\curl.exe" --location --fail --continue-at - --progress-bar --output $part $url; if($LASTEXITCODE -in 0,22){ break }; if($i -lt 5){ Write-Host 'The connection stopped. I try again ...'; Start-Sleep 5 } }
+  if($LASTEXITCODE -eq 22){ Write-Host "$name is not open to download from here. Get it in your browser (see the README) and put it in the folder 'PUT DOWNLOADS HERE'." -ForegroundColor Yellow; return }
   if($LASTEXITCODE -ne 0){ Write-Host "Could not download $name." -ForegroundColor Yellow; return }
   Move-Item -LiteralPath $part -Destination (Join-Path $dl $name) -Force
 }
