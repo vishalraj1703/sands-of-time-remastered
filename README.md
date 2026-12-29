@@ -1,33 +1,64 @@
-# Sands of Time Remastered (fan mod)
+<div align="center">
 
-**A free fan remaster of Prince of Persia: The Sands of Time (PC, 2003).** New textures, rounder characters, more plants, new water and richer colours. It is built from your own copy of the game.
+# Sands of Time Remastered
 
-![Three places in the game: 2003 on the left, this mod on the right](pictures/old-vs-new.jpg)
+**A free fan remaster of Prince of Persia: The Sands of Time (PC, 2003).**<br>
+Same game, same story, same controls. New look.
 
-▶️ [Watch the trailer](https://youtube.com/shorts/XpyN4J6xhdY)
+[![Downloads](https://img.shields.io/github/downloads/vishalraj1703/sands-of-time-remastered/total?color=f6b73c&label=downloads)](https://github.com/vishalraj1703/sands-of-time-remastered/releases)
+[![Stars](https://img.shields.io/github/stars/vishalraj1703/sands-of-time-remastered?color=f6b73c)](https://github.com/vishalraj1703/sands-of-time-remastered/stargazers)
+![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-1f242c)
+
+<a href="https://vishalraj1703.github.io/sands-of-time-remastered/"><img src="pictures/slider.webp" width="800" alt="A line moves over five places in the game: 2003 on the left, this mod on the right"></a>
+
+**[Drag the slider yourself](https://vishalraj1703.github.io/sands-of-time-remastered/)** &nbsp;·&nbsp; **[Download](https://github.com/vishalraj1703/sands-of-time-remastered/releases/latest/download/Sands-of-Time-Remastered.zip)** &nbsp;·&nbsp; **[How to install](#install)** &nbsp;·&nbsp; **[Problems?](#if-something-goes-wrong)**
+
+</div>
 
 > Fan-made and free. Not made, supported or approved by Ubisoft. **You need your own copy on Steam.** This page contains no game: the installer only builds a changed copy from yours.
 
-## What is new
-- About 1,900 textures repainted or sharpened, out of 2,366
-- The Prince rebuilt with his 2003 look, in 5 outfit colours
-- Farah, the Vizier, the sand monsters and other characters with rounder shapes and more detail
-- About 996,000 blades of grass, and new water in the pools
-- 30% richer colours
-- Widescreen and high frame rates, thanks to [openjade](https://github.com/dekamaru/openjade)
+## Watch it
+| Trailer | Old vs new, every change explained |
+|:---:|:---:|
+| [<img src="pictures/video-trailer.jpg" width="230" alt="Watch the trailer">](https://youtube.com/shorts/XpyN4J6xhdY) | [<img src="pictures/video-old-vs-new-short.jpg" width="230" alt="Watch old vs new">](https://youtube.com/shorts/FybIFSPhvlM) |
 
+## What is new
+| | 2003 | Now |
+|---|---|---|
+| **Textures** | small and blurry up close | about 1,900 of the 2,366 repainted or sharpened |
+| **The Prince** | one outfit | rebuilt with his 2003 look, 5 outfit colours |
+| **The Vizier** | 1,351 triangles | 44,284 triangles |
+| **The Sand King** | 1,691 triangles | 82,627 triangles |
+| **Grass** | painted on the floor | about 996,000 real blades |
+| **Pillars, pots, arches** | hard corners | almost 5,000 objects made rounder |
+| **Pools** | some looked empty | new water |
+| **Colours** | a bit grey | 30% richer |
+| **Screen** | made for old monitors | widescreen and high frame rates, thanks to [openjade](https://github.com/dekamaru/openjade) |
+
+**Not changed:** the story, the voices, the music, the fights, the controls and the animations.
+
+### Five outfits, one double click
+![The Prince in blue, red, black, green and purple](pictures/outfits.jpg)
+
+### The Prince, 2003 and now
 ![The Prince, 2003 and now](pictures/prince.jpg)
 
-<details><summary>More pictures: characters and monsters</summary>
+<details><summary><b>More pictures: characters, monsters and places</b></summary>
 
 ![Characters](pictures/characters.jpg)
 ![Monsters](pictures/monsters.jpg)
+![Three places in the game: 2003 on the left, this mod on the right](pictures/old-vs-new.jpg)
 </details>
 
 ## You need
 - The Steam version of the game, installed and without other mods
-- Windows 10 or 11 (64-bit) and a graphics card with Vulkan. Tested on an RTX 3050 laptop (4 GB): about 105 pictures per second at 1080p
-- About 6 GB free space for the game, plus 2 GB for the downloads
+- Windows 10 or 11 (64-bit) and a graphics card with Vulkan
+- About 6 GB free space for the game, plus 4 GB for the ZIP and its unpacked files
+
+| Tested on | Result |
+|---|---|
+| Laptop with RTX 3050 (4 GB) | about 105 frames per second at 1080p, Play Next Gen |
+| PC with RX 9060 XT (16 GB) | installs and runs |
 
 ## Install
 1. Download **[Sands-of-Time-Remastered.zip](https://github.com/vishalraj1703/sands-of-time-remastered/releases/latest/download/Sands-of-Time-Remastered.zip)** (1.9 GB) and unpack it. Not inside the game folder.
@@ -71,7 +102,7 @@ Put these in the folder `PUT DOWNLOADS HERE`, then start **Install.bat**:
 ## How it was made
 I directed and tested this mod, and Claude (AI) built it. Many textures were made or improved with AI tools. The method is in [how-it-was-made](how-it-was-made). Want to try it with your own old game? Here is the [AI Game Remaster Kit](https://github.com/vishalraj1703/ai-remaster-kit).
 
-If you like it, a ⭐ helps other fans find it.
+**If you like it, please give it a ⭐ at the top of this page.** That is how other fans find it.
 
 ## Thanks
 - [openjade](https://github.com/dekamaru/openjade) by dekamaru, the engine this runs on

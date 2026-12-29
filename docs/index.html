@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sands of Time Remastered: drag to compare 2003 and now</title>
+<meta name="description" content="A free fan mod for Prince of Persia: The Sands of Time (PC, 2003). Drag the line to compare the original with the mod.">
+<meta property="og:title" content="Sands of Time Remastered (free fan mod)">
+<meta property="og:description" content="Drag the line: 2003 on the left, the mod on the right.">
+<meta property="og:image" content="https://vishalraj1703.github.io/sands-of-time-remastered/img/green-new.jpg">
+<style>
+:root{--night:#14171c;--stone:#1f242c;--sand:#f3e3c0;--gold:#f6b73c;--dim:#a9a394;--serif:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--sans:"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--sand);font:17px/1.6 var(--sans)}
+a{color:var(--gold)}
+main{max-width:1180px;margin:auto;padding:32px 20px 72px}
+h1,h2{font-family:var(--serif);line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6vw,64px)}
+h2{font-size:clamp(26px,3.6vw,38px);margin-top:72px}
+p{max-width:62ch;margin:14px 0 24px}
+.cmp{--x:50%;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:6px;background:#000;touch-action:pan-y}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;user-select:none;pointer-events:none}
+.cmp .new{clip-path:inset(0 0 0 var(--x))}
+.cmp .bar{position:absolute;top:0;bottom:0;left:var(--x);width:3px;margin-left:-1.5px;background:var(--gold);pointer-events:none}
+.cmp .bar::after{content:"";position:absolute;top:50%;left:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46'%3E%3Cpath d='M18 15l-8 8 8 8M28 15l8 8-8 8' fill='none' stroke='%2314171c' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.cmp:focus-within{outline:3px solid var(--gold);outline-offset:3px}
+.tag{position:absolute;top:14px;padding:3px 14px;border-radius:99px;font:700 17px/1.5 var(--serif);pointer-events:none}
+.tag.o{left:14px;background:#14171ce0;color:#fff}.tag.n{right:14px;background:var(--gold);color:#1e1202}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pick button{font:600 15px var(--sans);color:var(--sand);background:var(--stone);border:1px solid #3a414c;border-radius:4px;padding:9px 14px;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1e1202}
+.pick button:focus-visible{outline:3px solid #fff}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px}
+.who .cmp{aspect-ratio:540/1000}
+.who figure{margin:0}figcaption{margin-top:8px;color:var(--dim)}
+.go{display:inline-block;background:var(--gold);color:#1e1202;font:700 19px var(--serif);text-decoration:none;padding:13px 26px;border-radius:4px}
+small{color:var(--dim);display:block;max-width:75ch;margin-top:64px;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Drag the line. 2003 is on the left.</h1>
+<p>Sands of Time Remastered is a free fan mod for the PC game from 2003. Both pictures come from the running game, from the same place and the same camera.</p>
+<div class="cmp" id="big"><img class="old" src="img/green-old.jpg" alt="The original game from 2003"><img class="new" src="img/green-new.jpg" alt="The same place with the mod"><span class="tag o">2003</span><span class="tag n">NOW</span><div class="bar"></div><input type="range" min="0" max="100" step="0.1" value="50" aria-label="Move the line between 2003 and now"></div>
+<div class="pick" id="pick"></div>
+
+<h2>The people and the monsters</h2>
+<p>These are the models from the game files, drawn on their own. Rounder shapes and new skin, armour and cloth. The bones inside are still the original ones, so every move still works.</p>
+<div class="who" id="who"></div>
+
+<h2>Play it yourself</h2>
+<p>You need your own copy of the game on Steam. The installer builds a separate modded copy next to it and never changes the original.</p>
+<a class="go" href="https://github.com/vishalraj1703/sands-of-time-remastered#install">Get the mod on GitHub</a>
+<small>Fan-made and free, built with AI. Not made, supported or approved by Ubisoft. Prince of Persia is a trademark of its owner, and all rights to the original game belong to Ubisoft.</small>
+</main>
+<script>
+const wire=c=>{const r=c.querySelector('input'),f=()=>c.style.setProperty('--x',r.value+'%');r.addEventListener('input',f);f()};
+const big=document.getElementById('big');wire(big);
+[['green','Courtyard'],['npool','Night pool'],['sultan','Painted hall'],['orb','The Prince'],['gold','Treasure room'],['court','Arches'],['beam','Statues'],['corridor','Corridor']].forEach(([k,t],i)=>{
+  const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',i===0);
+  b.onclick=()=>{big.querySelector('.old').src=`img/${k}-old.jpg`;big.querySelector('.new').src=`img/${k}-new.jpg`;document.querySelectorAll('#pick button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+  document.getElementById('pick').append(b)});
+[['viz','The Vizier'],['kingc','The Sand King'],['smith','Blacksmith'],['war','Warrior'],['hero','Fighter']].forEach(([k,t])=>{
+  const f=document.createElement('figure');f.innerHTML=`<div class="cmp"><img class="old" loading="lazy" src="img/${k}-old.jpg" alt="${t}, 2003"><img class="new" loading="lazy" src="img/${k}-new.jpg" alt="${t}, now"><div class="bar"></div><input type="range" min="0" max="100" step="0.1" value="50" aria-label="Compare ${t}"></div><figcaption>${t}</figcaption>`;
+  document.getElementById('who').append(f);wire(f.querySelector('.cmp'))});
+</script>
+</body>
+</html>
