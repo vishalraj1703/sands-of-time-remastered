@@ -18,6 +18,10 @@ Same game, same story, same controls. New look.
 > Fan-made and free. Not made, supported or approved by Ubisoft. **You need your own copy on Steam.** This page contains no game: the installer only builds a changed copy from yours.
 
 ## Watch it
+[<img src="pictures/video-install.jpg" width="720" alt="Watch the full video: 2003 vs now, gameplay and how to install">](https://youtu.be/vwTymM_nZ5I)
+
+**Full video (3:41):** everything that changed, gameplay, and how to install it step by step.
+
 | Trailer | Old vs new, every change explained |
 |:---:|:---:|
 | [<img src="pictures/video-trailer.jpg" width="230" alt="Watch the trailer">](https://youtube.com/shorts/XpyN4J6xhdY) | [<img src="pictures/video-old-vs-new-short.jpg" width="230" alt="Watch old vs new">](https://youtube.com/shorts/FybIFSPhvlM) |
