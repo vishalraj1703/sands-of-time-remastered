@@ -15,7 +15,7 @@ Same game, same story, same controls. New look.
 
 </div>
 
-> Fan-made and free. Not made, supported or approved by Ubisoft. **You need your own copy on Steam.** This page contains no game: the installer only builds a changed copy from yours.
+> Fan-made and free. Not made, supported or approved by Ubisoft. **You need your own copy of the game.** This page contains no game: the installer only builds a changed copy from yours.
 
 ## Watch it
 [<img src="pictures/video-install.jpg" width="720" alt="Watch the full video: 2003 vs now, gameplay and how to install">](https://youtu.be/vwTymM_nZ5I)
@@ -29,7 +29,7 @@ Same game, same story, same controls. New look.
 ## What is new
 | | 2003 | Now |
 |---|---|---|
-| **Textures** | small and blurry up close | about 1,900 of the 2,366 repainted or sharpened |
+| **Textures** | small and blurry up close | about 1,900 of the 2,366 repainted or sharpened, with fine detail from real photos on stone, wood, metal, cloth and leather |
 | **The Prince** | one outfit | rebuilt with his 2003 look, 5 outfit colours |
 | **The Vizier** | 1,351 triangles | 44,284 triangles |
 | **The Sand King** | 1,691 triangles | 82,627 triangles |
@@ -55,7 +55,7 @@ Same game, same story, same controls. New look.
 </details>
 
 ## You need
-- The Steam version of the game, installed and without other mods
+- Your own copy of the game, installed and without other mods. Made and tested with the Steam version; other versions work only if their `prince.bf` file is identical
 - Windows 10 or 11 (64-bit) and a graphics card with Vulkan
 - About 6 GB free space for the game, plus 4 GB for the ZIP and its unpacked files
 
@@ -65,11 +65,11 @@ Same game, same story, same controls. New look.
 | PC with RX 9060 XT (16 GB) | installs and runs |
 
 ## Install
-1. Download **[Sands-of-Time-Remastered.zip](https://github.com/vishalraj1703/sands-of-time-remastered/releases/latest/download/Sands-of-Time-Remastered.zip)** (1.9 GB) and unpack it. Not inside the game folder.
+1. Download **[Sands-of-Time-Remastered.zip](https://github.com/vishalraj1703/sands-of-time-remastered/releases/latest/download/Sands-of-Time-Remastered.zip)** (1.6 GB) and unpack it. Not inside the game folder.
 2. Double-click **Install.bat** and type `y`. It finds your game and gets two small free tools (33 MB) from their official pages.
 3. Wait until it says **DONE**. Then double-click **Play Next Gen** in the new folder `Sands of Time Remastered`.
 
-Your Steam game is only read, never changed. The mod is a separate copy.
+Your own game is only read, never changed. The mod is a separate copy.
 
 | Button | For |
 |---|---|
@@ -90,7 +90,7 @@ Put these in the folder `PUT DOWNLOADS HERE`, then start **Install.bat**:
 </details>
 
 ## If something goes wrong
-- **"Your prince.bf is not the original Steam file"**: in Steam, right-click the game > Properties > Installed Files > Verify integrity, then try again.
+- **"Your prince.bf is not the file this mod was made for"**: remove other mods or repair the game. In Steam: right-click the game > Properties > Installed Files > Verify integrity.
 - **"is damaged"**: delete that file from `PUT DOWNLOADS HERE` and start again.
 - **The installer closes by itself after 3/5, or your antivirus stops it** (seen with K7 Total Security): some antivirus programs do not like that a script creates a new program, here `openjade.exe`. Keep your antivirus on. Let it scan `openjade-windows-x64.zip` in `PUT DOWNLOADS HERE`. If the scan is clean, start **Install - unpack openjade myself.bat**: it does everything else, and you unpack openjade like any other ZIP. If your antivirus warns about the file itself, stop, and tell us in an issue.
 - **Windows warns about Install.bat**: it is a plain text script. You can open it, and everything in `installer`, and read what it does.
@@ -112,7 +112,7 @@ I directed and tested this mod, and Claude (AI) built it. Many textures were mad
 - [openjade](https://github.com/dekamaru/openjade) by dekamaru, the engine this runs on
 - [ReShade](https://reshade.me) by crosire
 - Real-ESRGAN, FLUX.2 klein 4B and Blender, for the art
-- [ambientCG](https://ambientcg.com) for free materials
+- [ambientCG](https://ambientcg.com) and [Poly Haven](https://polyhaven.com) for free materials
 - [MPFB / MakeHuman](https://static.makehumancommunity.org/mpfb.html) for the base of the hands
 - The authors of jade3dlab and pop-bf-lab, whose tools helped us understand the game files
 - Ubisoft Montreal, for the game

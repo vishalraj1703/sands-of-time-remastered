@@ -1,12 +1,12 @@
-# Makes a separate, modded copy of Prince of Persia: The Sands of Time. Your Steam game is only read, never changed.
+# Makes a separate, modded copy of Prince of Persia: The Sands of Time. Your own game is only read, never changed.
 param([string]$Game='', [string]$Target='', [switch]$Quiet, [switch]$NoDownload, [switch]$ByHand)
 $ErrorActionPreference='Stop'; $ProgressPreference='Continue'
 $here=$PSScriptRoot; $root=Split-Path $here; $dl=Join-Path $root 'PUT DOWNLOADS HERE'
 $ORIG='733c12c4896231b28302f9d257aa92bca033760b0d80679d6876d0fa580628c2'
-$DONE='5ca928af3d559be82bcbbf1a29c661470dfce3a69c61f275f07ac14f288c01de'
-$BF=4278079488; $TOTAL=4334045508
+$DONE='8ee6ab5a0497f4c2f3e4d93d6c3911f68d099608478dc5d3db756177c1000438'
+$BF=3999012864; $TOTAL=4054978884
 $JADESUM='ac01ac7a0dcd1ba21e7ea7f6d10f65398a88db5c80cfeb2ce245a149e6602b59'
-$MOD='https://github.com/vishalraj1703/sands-of-time-remastered/releases/download/v1.0/'
+$MOD='https://github.com/vishalraj1703/sands-of-time-remastered/releases/download/v1.1/'
 $SHADESUM='383354d97bab8378bcc132e2e214010f7220f45021903108754bc4dac01b8eca'
 $LOG=Join-Path $root 'install-log.txt'
 # what happened, for asking for help. The name of your Windows user is left out
@@ -25,7 +25,11 @@ function Get-File($name,$url){
 function Find-Game {
   $s=@(); foreach($k in 'HKCU:\Software\Valve\Steam','HKLM:\SOFTWARE\WOW6432Node\Valve\Steam'){ $r=Get-ItemProperty $k -ErrorAction SilentlyContinue; if($r.SteamPath){$s+=$r.SteamPath}; if($r.InstallPath){$s+=$r.InstallPath} }
   foreach($p in @($s)){ $v=Join-Path $p 'steamapps\libraryfolders.vdf'; if(Test-Path -LiteralPath $v){ foreach($m in [regex]::Matches([IO.File]::ReadAllText($v),'"path"\s+"([^"]+)"')){ $s+=$m.Groups[1].Value.Replace('\\','\') } } }
-  foreach($p in $s){ $g=Join-Path $p 'steamapps\common\Prince of Persia The Sands of Time'; if(Test-Path -LiteralPath (Join-Path $g 'prince.bf')){ return [IO.Path]::GetFullPath($g) } }
+  $all=@(foreach($p in $s){ Join-Path $p 'steamapps\common\Prince of Persia The Sands of Time' })
+  # not only Steam: what Windows lists as installed, and the usual folders of other shops and discs
+  foreach($k in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*'){ $all+=@(Get-ItemProperty $k -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like '*Sands of Time*' -and $_.InstallLocation } | ForEach-Object { $_.InstallLocation.Trim('"') }) }
+  foreach($d in Get-PSDrive -PSProvider FileSystem){ foreach($f in 'Program Files (x86)\Ubisoft\Prince of Persia The Sands of Time','Program Files (x86)\Ubisoft\Ubisoft Game Launcher\games\Prince of Persia The Sands of Time','GOG Games\Prince of Persia The Sands of Time','Games\Prince of Persia The Sands of Time','Prince of Persia The Sands of Time'){ $all+=Join-Path $d.Root $f } }
+  foreach($g in $all){ if($g -and (Test-Path -LiteralPath (Join-Path $g 'prince.bf') -ErrorAction SilentlyContinue)){ return [IO.Path]::GetFullPath($g) } }
 }
 # the ReShade setup is a program with a zip behind it: find where the zip starts
 function Open-SetupZip($f){
@@ -45,8 +49,8 @@ try {
 
   Step '1/5  Looking for the files'
   if(-not $Game){ $Game=Find-Game }
-  if(-not $Game -and -not $Quiet){ Write-Host 'I could not find the game in Steam.'; $Game=(Read-Host 'Paste the folder of the game here (the one with prince.bf)').Trim('" ') }
-  if(-not $Game -or -not (Test-Path -LiteralPath (Join-Path $Game 'prince.bf'))){ Stop-Here 'The game was not found. You need to own Prince of Persia: The Sands of Time and have it installed.' }
+  if(-not $Game -and -not $Quiet){ Write-Host 'I could not find the game by myself.'; $Game=(Read-Host 'Paste the folder of the game here (the one with prince.bf)').Trim('" ') }
+  if(-not $Game -or -not (Test-Path -LiteralPath (Join-Path $Game 'prince.bf'))){ Stop-Here 'The game was not found. You need your own copy of Prince of Persia: The Sands of Time, installed.' }
   Write-Host "Game:     $Game"
   $want=@(Get-Content -LiteralPath (Join-Path $here 'checksums.txt') | Where-Object { $_ } | ForEach-Object { ,($_ -split '\s+') })
   $miss=@(); foreach($w in $want){ if(-not (Test-Path -LiteralPath (Join-Path $dl $w[1]))){ $miss+=,@($w[1],($MOD+$w[1]),'this mod, on GitHub') } }
@@ -78,7 +82,7 @@ try {
   if(($Target.TrimEnd('\')+'\').StartsWith($Game.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)){ Stop-Here 'Please unpack this installer somewhere outside the game folder.' }
   if(-not $Quiet -and (Test-Path -LiteralPath (Join-Path $Target 'POP.EXE')) -and -not (Test-Path -LiteralPath (Join-Path $Target 'Play Next Gen.bat'))){
     Write-Host "There is an unfinished copy from an earlier try: $Target" -ForegroundColor Yellow
-    if((Read-Host 'Shall I delete this unfinished copy and start fresh? Your Steam game stays. (y/n)') -match '^\s*(y|yes)\s*$'){ Remove-Item -LiteralPath $Target -Recurse -Force }
+    if((Read-Host 'Shall I delete this unfinished copy and start fresh? Your own game stays. (y/n)') -match '^\s*(y|yes)\s*$'){ Remove-Item -LiteralPath $Target -Recurse -Force }
   }
   if((Test-Path -LiteralPath $Target) -and @(Get-ChildItem -LiteralPath $Target -Force).Count){ Stop-Here "This folder already has something in it: $Target`nMove or delete it first, then start again. (Your saved games are in its Profiles folder.)" }
   $size=(Get-ChildItem -LiteralPath $Game -Recurse -File | Measure-Object Length -Sum).Sum; $need=$size+$TOTAL+200MB
@@ -86,7 +90,7 @@ try {
   if($free -lt $need){ Stop-Here ('Not enough free space: {0:n1} GB needed, {1:n1} GB free.' -f ($need/1GB),($free/1GB)) }
 
   Step '2/5  Checking your game and the downloads'
-  if((Sha (Join-Path $Game 'prince.bf') 'Checking your game') -ne $ORIG){ Stop-Here "Your prince.bf is not the original Steam file (another mod, or another version of the game).`nIn Steam: right-click the game > Properties > Installed Files > Verify integrity. Then start again." }
+  if((Sha (Join-Path $Game 'prince.bf') 'Checking your game') -ne $ORIG){ Stop-Here "Your prince.bf is not the file this mod was made for (another mod, or another version of the game).`nRemove other mods, or repair the game in the app you got it from. (Steam: right-click the game > Properties > Installed Files > Verify integrity.)" }
   foreach($w in $want){ $f=($parts | Where-Object Name -eq $w[1]).FullName; if((Sha $f "Checking $($w[1])") -ne $w[0]){ Stop-Here "$($w[1]) is damaged. Please download it again." } }
   Write-Host 'All good.'
 
