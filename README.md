@@ -36,6 +36,7 @@ Same game, same story, same controls. New look.
 | **Grass** | painted on the floor | about 996,000 real blades |
 | **Pillars, pots, arches** | hard corners | almost 5,000 objects made rounder |
 | **Pools** | some looked empty | new water |
+| **Light** | torches and lamps barely light the walls | warm light and shadows around them, in the same old mood |
 | **Colours** | a bit grey | 30% richer |
 | **Screen** | made for old monitors | widescreen and high frame rates, thanks to [openjade](https://github.com/dekamaru/openjade) |
 

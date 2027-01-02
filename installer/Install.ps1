@@ -3,10 +3,10 @@ param([string]$Game='', [string]$Target='', [switch]$Quiet, [switch]$NoDownload,
 $ErrorActionPreference='Stop'; $ProgressPreference='Continue'
 $here=$PSScriptRoot; $root=Split-Path $here; $dl=Join-Path $root 'PUT DOWNLOADS HERE'
 $ORIG='733c12c4896231b28302f9d257aa92bca033760b0d80679d6876d0fa580628c2'
-$DONE='8ee6ab5a0497f4c2f3e4d93d6c3911f68d099608478dc5d3db756177c1000438'
-$BF=3999012864; $TOTAL=4054978884
+$DONE='b8727d0c9e086550191e980ca373e645b9dc28718778b81c459941aaa7e4a41f'
+$BF=3997052928; $TOTAL=4053018948
 $JADESUM='ac01ac7a0dcd1ba21e7ea7f6d10f65398a88db5c80cfeb2ce245a149e6602b59'
-$MOD='https://github.com/vishalraj1703/sands-of-time-remastered/releases/download/v1.1/'
+$MOD='https://github.com/vishalraj1703/sands-of-time-remastered/releases/download/v1.2/'
 $SHADESUM='383354d97bab8378bcc132e2e214010f7220f45021903108754bc4dac01b8eca'
 $LOG=Join-Path $root 'install-log.txt'
 # what happened, for asking for help. The name of your Windows user is left out
